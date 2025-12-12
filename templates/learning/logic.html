@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Logic - JavaScript Learning{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>JavaScript Logic</h1>
+        <p>Conditional statements and logical operators</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="content-section">
+        <h2>Conditional Statements</h2>
+        <p>Conditional statements allow your code to make decisions and execute different code blocks based on conditions.</p>
+
+        <h3>if Statement</h3>
+        <pre><code>let age = 18;
+
+if (age >= 18) {
+    console.log("You are an adult");
+}</code></pre>
+
+        <h3>if...else Statement</h3>
+        <pre><code>let temperature = 25;
+
+if (temperature > 20) {
+    console.log("It's warm outside");
+} else {
+    console.log("It's cold outside");
+}</code></pre>
+
+        <h3>if...else if...else Statement</h3>
+        <pre><code>let score = 85;
+
+if (score >= 90) {
+    console.log("Grade: A");
+} else if (score >= 80) {
+    console.log("Grade: B");
+} else if (score >= 70) {
+    console.log("Grade: C");
+} else {
+    console.log("Grade: F");
+}</code></pre>
+
+        <h3>Ternary Operator</h3>
+        <pre><code>let age = 20;
+let status = age >= 18 ? "adult" : "minor";
+console.log(status); // "adult"</code></pre>
+
+        <h3>switch Statement</h3>
+        <pre><code>let day = "Monday";
+
+switch (day) {
+    case "Monday":
+        console.log("Start of the week");
+        break;
+    case "Friday":
+        console.log("Weekend is coming!");
+        break;
+    default:
+        console.log("Regular day");
+}</code></pre>
+    </div>
+
+    <div class="content-section">
+        <h2>Logical Operators</h2>
+        <p>Logical operators are used to combine or modify boolean values.</p>
+
+        <h3>AND (&&)</h3>
+        <pre><code>let age = 25;
+let hasLicense = true;
+
+if (age >= 18 && hasLicense) {
+    console.log("You can drive");
+}</code></pre>
+
+        <h3>OR (||)</h3>
+        <pre><code>let isWeekend = false;
+let isHoliday = true;
+
+if (isWeekend || isHoliday) {
+    console.log("No work today!");
+}</code></pre>
+
+        <h3>NOT (!)</h3>
+        <pre><code>let isRaining = false;
+
+if (!isRaining) {
+    console.log("Perfect weather for a walk");
+}</code></pre>
+    </div>
+
+    <div class="content-section">
+        <h2>Comparison Operators</h2>
+        <pre><code>// Equality
+5 == "5"   // true (loose equality)
+5 === "5"  // false (strict equality)
+
+// Inequality
+5 != "5"   // false
+5 !== "5"  // true
+
+// Greater/Less than
+10 > 5     // true
+10 < 5     // false
+10 >= 10   // true
+10 <= 5    // false</code></pre>
+    </div>
+
+    <div class="navigation-buttons">
+        <a href="{{ url_for('learning_basics') }}" class="btn btn-secondary">← Previous: Basics</a>
+        <a href="{{ url_for('learning') }}" class="btn btn-secondary">Back to Learning</a>
+        <a href="{{ url_for('learning_loops') }}" class="btn btn-primary">Next: Loops →</a>
+    </div>
+</div>
+{% endblock %}
+
+

@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}Practice - JavaScript Learning Website{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>Practice</h1>
+        <p>Test your JavaScript knowledge with hands-on exercises</p>
+    </div>
+</div>
+
+<div class="practice-container">
+    <!-- Topics Sidebar -->
+    <div class="practice-sidebar">
+        <h2>Topics</h2>
+        <ul class="topic-list">
+            <li><a href="#" class="topic-link active" data-topic="basics">Basics</a></li>
+            <li><a href="#" class="topic-link" data-topic="logic">Logic</a></li>
+            <li><a href="#" class="topic-link" data-topic="loops">Loops</a></li>
+            <li><a href="#" class="topic-link" data-topic="functions">Functions</a></li>
+            <li><a href="#" class="topic-link" data-topic="events">Events</a></li>
+            <li><a href="#" class="topic-link" data-topic="data">Data</a></li>
+        </ul>
+    </div>
+
+    <!-- Questions Area -->
+    <div class="practice-content">
+        <div id="questions-container">
+            <div class="welcome-message">
+                <h2>Select a topic to start practicing</h2>
+                <p>Choose a topic from the left sidebar to begin answering multiple choice questions.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const topicLinks = document.querySelectorAll('.topic-link');
+    const questionsContainer = document.getElementById('questions-container');
+    
+    topicLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            // Update active state
+            topicLinks.forEach(l => l.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Get the topic
+            const topic = this.getAttribute('data-topic');
+            
+            // Load questions for this topic
+            loadQuestions(topic);
+        });
+    });
+    
+    function loadQuestions(topic) {
+        // Show loading state
+        questionsContainer.innerHTML = '<div class="loading">Loading questions...</div>';
+        
+        // Fetch questions from API
+        fetch(`/api/practice/questions/${topic}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    questionsContainer.innerHTML = `<div class="error">${data.error}</div>`;
+                    return;
+                }
+                
+                // Display questions
+                displayQuestions(data.questions, topic);
+            })
+            .catch(error => {
+                questionsContainer.innerHTML = `<div class="error">Error loading questions. Please try again.</div>`;
+                console.error('Error:', error);
+            });
+    }
+    
+    function displayQuestions(questions, topic) {
+        const topicName = topic.charAt(0).toUpperCase() + topic.slice(1);
+        let html = `<div class="questions-header"><h2>${topicName} Practice Questions</h2></div>`;
+        
+        questions.forEach((q, index) => {
+            html += `
+                <div class="question-card" data-question-id="${q.id}">
+                    <div class="question-number">Question ${index + 1} of ${questions.length}</div>
+                    <div class="question-text">${q.question}</div>
+                    <div class="options-container">
+            `;
+            
+            q.options.forEach((option, optIndex) => {
+                html += `
+                    <label class="option-label">
+                        <input type="radio" name="question-${q.id}" value="${optIndex}" data-correct="${q.correct}">
+                        <span class="option-text">${option}</span>
+                    </label>
+                `;
+            });
+            
+            html += `
+                    </div>
+                    <div class="question-feedback"></div>
+                </div>
+            `;
+        });
+        
+        questionsContainer.innerHTML = html;
+        
+        // Add event listeners to radio buttons
+        const radioButtons = questionsContainer.querySelectorAll('input[type="radio"]');
+        radioButtons.forEach(radio => {
+            radio.addEventListener('change', function() {
+                handleAnswer(this);
+            });
+        });
+    }
+    
+    function handleAnswer(radioButton) {
+        const questionCard = radioButton.closest('.question-card');
+        const feedbackDiv = questionCard.querySelector('.question-feedback');
+        const allOptions = questionCard.querySelectorAll('.option-label');
+        const selectedValue = parseInt(radioButton.value);
+        const correctValue = parseInt(radioButton.getAttribute('data-correct'));
+        
+        // Remove previous feedback styling
+        allOptions.forEach(opt => {
+            opt.classList.remove('correct', 'incorrect', 'selected');
+        });
+        
+        // Mark all options
+        allOptions.forEach((opt, index) => {
+            const optRadio = opt.querySelector('input[type="radio"]');
+            if (index === correctValue) {
+                opt.classList.add('correct');
+            } else if (index === selectedValue && index !== correctValue) {
+                opt.classList.add('incorrect');
+            }
+            if (optRadio.checked) {
+                opt.classList.add('selected');
+            }
+        });
+        
+        // Disable all radios in this question
+        questionCard.querySelectorAll('input[type="radio"]').forEach(radio => {
+            radio.disabled = true;
+        });
+        
+        // Show feedback
+        if (selectedValue === correctValue) {
+            feedbackDiv.innerHTML = '<span class="feedback-correct">✓ Correct! Well done.</span>';
+            feedbackDiv.className = 'question-feedback correct';
+        } else {
+            feedbackDiv.innerHTML = `<span class="feedback-incorrect">✗ Incorrect. The correct answer is: ${questionCard.querySelectorAll('.option-label')[correctValue].querySelector('.option-text').textContent}</span>`;
+            feedbackDiv.className = 'question-feedback incorrect';
+        }
+    }
+    
+    // Load basics questions by default
+    loadQuestions('basics');
+});
+</script>
+{% endblock %}

@@ -1,0 +1,268 @@
+{% extends "base.html" %}
+
+{% block title %}Challenge - JavaScript Learning Website{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>Challenges</h1>
+        <p>Test your skills with interactive coding challenges</p>
+    </div>
+</div>
+
+<div class="challenge-container">
+    <!-- Challenges Sidebar -->
+    <div class="challenge-sidebar">
+        <h2>Challenges</h2>
+        <div class="challenge-filters">
+            <button class="filter-btn active" data-filter="all">All</button>
+        </div>
+        <ul class="challenge-list" id="challenge-list">
+            <li class="loading">Loading challenges...</li>
+        </ul>
+    </div>
+
+    <!-- Code Editor Area -->
+    <div class="challenge-content">
+        <div id="challenge-info" class="challenge-info">
+            <div class="welcome-message">
+                <h2>Select a challenge to begin</h2>
+                <p>Choose a challenge from the left sidebar to start coding!</p>
+            </div>
+        </div>
+        
+        <div id="code-editor-container" class="code-editor-container" style="display: none;">
+            <div class="editor-header">
+                <div class="challenge-title-section">
+                    <h2 id="challenge-title"></h2>
+                    <span id="challenge-difficulty" class="difficulty-badge"></span>
+                </div>
+                <div class="editor-buttons">
+                    <button id="run-btn" class="btn btn-primary">Run Code</button>
+                    <button id="reset-btn" class="btn btn-secondary">Reset</button>
+                </div>
+            </div>
+            
+            <div class="challenge-description" id="challenge-description"></div>
+            
+            <div class="editor-layout">
+                <div class="code-panel">
+                    <div class="code-header">Code Editor</div>
+                    <textarea id="code-editor" class="code-editor" spellcheck="false"></textarea>
+                </div>
+                
+                <div class="output-panel">
+                    <div class="output-header">Output</div>
+                    <div id="output-container" class="output-container">
+                        <div id="output" class="output-content"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentChallenge = null;
+let challenges = [];
+
+document.addEventListener('DOMContentLoaded', function() {
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const challengeList = document.getElementById('challenge-list');
+    const codeEditorContainer = document.getElementById('code-editor-container');
+    const challengeInfo = document.getElementById('challenge-info');
+    const codeEditor = document.getElementById('code-editor');
+    const runBtn = document.getElementById('run-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    const outputDiv = document.getElementById('output');
+    
+    // Load challenges
+    loadChallenges();
+    
+    // Filter buttons
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            filterBtns.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            const filter = this.getAttribute('data-filter');
+            displayChallenges(filter);
+        });
+    });
+    
+    // Run button
+    runBtn.addEventListener('click', runCode);
+    
+    // Reset button
+    resetBtn.addEventListener('click', resetCode);
+     
+    // Load challenges from API
+    function loadChallenges() {
+        fetch('/api/challenges')
+            .then(response => response.json())
+            .then(data => {
+                challenges = data.challenges;
+                displayChallenges('all');
+            })
+            .catch(error => {
+                challengeList.innerHTML = '<li class="error">Error loading challenges</li>';
+                console.error('Error:', error);
+            });
+    }
+    
+    // Display challenges
+    function displayChallenges(filter) {
+        if (challenges.length === 0) {
+            challengeList.innerHTML = '<li class="no-challenges">No challenges found</li>';
+            return;
+        }
+        
+        challengeList.innerHTML = challenges.map(challenge => `
+            <li>
+                <a href="#" class="challenge-link" data-id="${challenge.id}">
+                    <div class="challenge-link-title">${challenge.title}</div>
+                    <div class="challenge-link-meta">
+                        <span class="difficulty ${challenge.difficulty}">${challenge.difficulty}</span>
+                        <span class="category">JS</span>
+                    </div>
+                </a>
+            </li>
+        `).join('');
+        
+        // Add click listeners
+        document.querySelectorAll('.challenge-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const challengeId = parseInt(this.getAttribute('data-id'));
+                loadChallenge(challengeId);
+            });
+        });
+    }
+    
+    // Load a specific challenge
+    function loadChallenge(challengeId) {
+        fetch(`/api/challenges/${challengeId}`)
+            .then(response => response.json())
+            .then(challenge => {
+                currentChallenge = challenge;
+                
+                // Update UI
+                document.getElementById('challenge-title').textContent = challenge.title;
+                document.getElementById('challenge-difficulty').textContent = challenge.difficulty;
+                document.getElementById('challenge-difficulty').className = 'difficulty-badge ' + challenge.difficulty;
+                document.getElementById('challenge-description').textContent = challenge.description;
+                codeEditor.value = challenge.starterCode;
+                
+                // Resize textarea to fit content
+                codeEditor.style.height = 'auto';
+                codeEditor.style.height = codeEditor.scrollHeight + 'px';
+                
+                // Show editor, hide welcome
+                challengeInfo.style.display = 'none';
+                codeEditorContainer.style.display = 'block';
+                
+                // Highlight active challenge in sidebar
+                document.querySelectorAll('.challenge-link').forEach(link => {
+                    link.classList.remove('active');
+                    if (parseInt(link.getAttribute('data-id')) === challengeId) {
+                        link.classList.add('active');
+                    }
+                });
+                
+                // Run initial code after a short delay to ensure iframe is ready
+                setTimeout(runCode, 100);
+            })
+            .catch(error => {
+                console.error('Error loading challenge:', error);
+            });
+    }
+    
+    // Run the code
+    function runCode() {
+        if (!currentChallenge) return;
+        
+        const code = codeEditor.value;
+        
+        // Clear previous output
+        outputDiv.innerHTML = '';
+        
+        // Capture console logs
+        const logs = [];
+        const originalLog = console.log;
+        const originalError = console.error;
+        const originalWarn = console.warn;
+        
+        console.log = function() {
+            const args = Array.prototype.slice.call(arguments);
+            logs.push({ type: 'log', message: args.join(' ') });
+            originalLog.apply(console, arguments);
+        };
+        
+        console.error = function() {
+            const args = Array.prototype.slice.call(arguments);
+            logs.push({ type: 'error', message: args.join(' ') });
+            originalError.apply(console, arguments);
+        };
+        
+        console.warn = function() {
+            const args = Array.prototype.slice.call(arguments);
+            logs.push({ type: 'warn', message: args.join(' ') });
+            originalWarn.apply(console, arguments);
+        };
+        
+        // Run user code in isolated function scope
+        try {
+            // Use Function constructor to create isolated scope
+            // The code can still access document, window, etc., but variables are scoped
+            const runUserCode = new Function(code);
+            runUserCode();
+        } catch (error) {
+            logs.push({ type: 'error', message: error.message });
+            console.error(error);
+        }
+        
+        // Restore original console methods
+        console.log = originalLog;
+        console.error = originalError;
+        console.warn = originalWarn;
+        
+        // Display console logs if any
+        if (logs.length > 0) {
+            setTimeout(function() {
+                const logDiv = document.createElement('div');
+                logDiv.style.cssText = 'position:absolute;top:10px;left:10px;background:rgba(0,0,0,0.8);color:white;padding:10px;border-radius:4px;font-size:12px;max-width:300px;z-index:1000;max-height:200px;overflow-y:auto;';
+                let logText = '<strong>Console:</strong><br>';
+                for (let i = 0; i < logs.length; i++) {
+                    const color = logs[i].type === 'error' ? '#ff6b6b' : logs[i].type === 'warn' ? '#ffd93d' : '#fff';
+                    logText += `<span style="color:${color}">${logs[i].message.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span><br>`;
+                }
+                logDiv.innerHTML = logText;
+                outputDiv.appendChild(logDiv);
+            }, 100);
+        }
+    }
+    
+    // Reset code to starter
+    function resetCode() {
+        if (currentChallenge) {
+            codeEditor.value = currentChallenge.starterCode;
+            // Resize textarea
+            codeEditor.style.height = 'auto';
+            codeEditor.style.height = codeEditor.scrollHeight + 'px';
+            runCode();
+        }
+    }
+    
+    // Auto-resize textarea
+    codeEditor.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = (this.scrollHeight) + 'px';
+    });
+    
+    // Initial resize
+    if (codeEditor.value) {
+        codeEditor.style.height = 'auto';
+        codeEditor.style.height = codeEditor.scrollHeight + 'px';
+    }
+});
+</script>
+{% endblock %}

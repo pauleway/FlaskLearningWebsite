@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Home - JavaScript Learning Website{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <div class="hero-content">
+        <h1>Welcome to JavaScript Learning</h1>
+        <p class="hero-subtitle">Master the fundamentals of JavaScript programming</p>
+        <div class="hero-buttons">
+            <a href="{{ url_for('learning') }}" class="btn btn-primary">Start Learning</a>
+            <a href="{{ url_for('practice') }}" class="btn btn-secondary">Practice Now</a>
+        </div>
+    </div>
+</div>
+
+<div class="features">
+    <div class="container">
+        <h2>What You'll Learn</h2>
+        <div class="feature-grid">
+            <div class="feature-card">
+                <h3>Basics</h3>
+                <p>Learn about JavaScript, its history, and fundamental syntax</p>
+                <a href="{{ url_for('learning_basics') }}" class="feature-link">Learn More →</a>
+            </div>
+            <div class="feature-card">
+                <h3>Logic</h3>
+                <p>Understand conditional statements and logical operators</p>
+                <a href="{{ url_for('learning_logic') }}" class="feature-link">Learn More →</a>
+            </div>
+            <div class="feature-card">
+                <h3>Loops</h3>
+                <p>Master iteration with for, while, and other loop structures</p>
+                <a href="{{ url_for('learning_loops') }}" class="feature-link">Learn More →</a>
+            </div>
+            <div class="feature-card">
+                <h3>Functions</h3>
+                <p>Create reusable code blocks with functions</p>
+                <a href="{{ url_for('learning_functions') }}" class="feature-link">Learn More →</a>
+            </div>
+            <div class="feature-card">
+                <h3>Events</h3>
+                <p>Handle user interactions and browser events</p>
+                <a href="{{ url_for('learning_events') }}" class="feature-link">Learn More →</a>
+            </div>
+            <div class="feature-card">
+                <h3>Data</h3>
+                <p>Work with arrays, objects, and data structures</p>
+                <a href="{{ url_for('learning_data') }}" class="feature-link">Learn More →</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

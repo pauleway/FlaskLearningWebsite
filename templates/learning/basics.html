@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Basics - JavaScript Learning{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>JavaScript Basics</h1>
+        <p>Introduction to JavaScript programming</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="content-section">
+        <h2>About JavaScript</h2>
+        <p>JavaScript is a high-level, interpreted programming language that is one of the core technologies of the World Wide Web, alongside HTML and CSS. It enables interactive web pages and is an essential part of web applications.</p>
+    </div>
+
+    <div class="content-section">
+        <h2>Where JavaScript is Used</h2>
+        <ul>
+            <li><strong>Web Development:</strong> Front-end and back-end (Node.js) development</li>
+            <li><strong>Web Applications:</strong> Interactive user interfaces and dynamic content</li>
+            <li><strong>Mobile Apps:</strong> React Native, Ionic, and other frameworks</li>
+            <li><strong>Desktop Applications:</strong> Electron-based applications</li>
+            <li><strong>Game Development:</strong> Browser-based games and game engines</li>
+            <li><strong>Server-Side:</strong> Node.js for building servers and APIs</li>
+        </ul>
+    </div>
+
+    <div class="content-section">
+        <h2>History</h2>
+        <p>JavaScript was created by Brendan Eich in 1995 while working at Netscape Communications. Originally named Mocha, then LiveScript, it was finally renamed JavaScript. Despite the name similarity, JavaScript is not related to Java. It was standardized as ECMAScript in 1997, and has evolved significantly over the years with major versions including ES5 (2009), ES6/ES2015 (2015), and subsequent annual updates.</p>
+    </div>
+
+    <div class="content-section">
+        <h2>Simple Syntax & Structure</h2>
+        <h3>Variables</h3>
+        <pre><code>let name = "JavaScript";
+const version = 2024;
+var oldWay = "not recommended";</code></pre>
+
+        <h3>Data Types</h3>
+        <pre><code>// Numbers
+let age = 25;
+let price = 19.99;
+
+// Strings
+let message = "Hello, World!";
+let name = 'JavaScript';
+
+// Booleans
+let isActive = true;
+let isComplete = false;
+
+// Arrays
+let fruits = ["apple", "banana", "orange"];
+
+// Objects
+let person = {
+    name: "John",
+    age: 30
+};</code></pre>
+
+        <h3>Basic Operations</h3>
+        <pre><code>// Arithmetic
+let sum = 5 + 3;        // 8
+let product = 4 * 2;    // 8
+let quotient = 10 / 2;  // 5
+
+// String concatenation
+let greeting = "Hello" + " " + "World";  // "Hello World"
+
+// Comparison
+let isEqual = 5 === 5;  // true
+let isGreater = 10 > 5; // true</code></pre>
+
+        <h3>Comments</h3>
+        <pre><code>// This is a single-line comment
+
+/* This is a
+   multi-line comment */</code></pre>
+    </div>
+
+    <div class="navigation-buttons">
+        <a href="{{ url_for('learning') }}" class="btn btn-secondary">← Back to Learning</a>
+        <a href="{{ url_for('learning_logic') }}" class="btn btn-primary">Next: Logic →</a>
+    </div>
+</div>
+{% endblock %}
+
+

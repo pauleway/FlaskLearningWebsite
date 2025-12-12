@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Learning - JavaScript Learning Website{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>Learning JavaScript</h1>
+        <p>Choose a topic to start your learning journey</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="learning-grid">
+        <div class="learning-card">
+            <h2>Basics</h2>
+            <p>Learn about JavaScript, where it's used, its history, and simple syntax & structure</p>
+            <a href="{{ url_for('learning_basics') }}" class="btn btn-primary">Start Learning</a>
+        </div>
+        
+        <div class="learning-card">
+            <h2>Logic</h2>
+            <p>Understand conditional statements, logical operators, and decision-making in code</p>
+            <a href="{{ url_for('learning_logic') }}" class="btn btn-primary">Start Learning</a>
+        </div>
+        
+        <div class="learning-card">
+            <h2>Loops</h2>
+            <p>Master iteration with for loops, while loops, and other repetition structures</p>
+            <a href="{{ url_for('learning_loops') }}" class="btn btn-primary">Start Learning</a>
+        </div>
+        
+        <div class="learning-card">
+            <h2>Functions</h2>
+            <p>Create reusable code blocks with functions, parameters, and return values</p>
+            <a href="{{ url_for('learning_functions') }}" class="btn btn-primary">Start Learning</a>
+        </div>
+        
+        <div class="learning-card">
+            <h2>Events</h2>
+            <p>Handle user interactions, browser events, and event-driven programming</p>
+            <a href="{{ url_for('learning_events') }}" class="btn btn-primary">Start Learning</a>
+        </div>
+        
+        <div class="learning-card">
+            <h2>Data</h2>
+            <p>Work with arrays, objects, and various data structures in JavaScript</p>
+            <a href="{{ url_for('learning_data') }}" class="btn btn-primary">Start Learning</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

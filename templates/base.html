@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}JavaScript Learning Website{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('index') }}" class="nav-logo">JS Learning</a>
+            <ul class="nav-menu">
+                <li><a href="{{ url_for('index') }}" class="nav-link">Home</a></li>
+                <li class="nav-dropdown">
+                    <a href="{{ url_for('learning') }}" class="nav-link">Learning ▼</a>
+                    <ul class="dropdown-menu">
+                        <li><a href="{{ url_for('learning_basics') }}">Basics</a></li>
+                        <li><a href="{{ url_for('learning_logic') }}">Logic</a></li>
+                        <li><a href="{{ url_for('learning_loops') }}">Loops</a></li>
+                        <li><a href="{{ url_for('learning_functions') }}">Functions</a></li>
+                        <li><a href="{{ url_for('learning_events') }}">Events</a></li>
+                        <li><a href="{{ url_for('learning_data') }}">Data</a></li>
+                    </ul>
+                </li>
+                <li><a href="{{ url_for('practice') }}" class="nav-link">Practice</a></li>
+                <li><a href="{{ url_for('challenge') }}" class="nav-link">Challenge</a></li>
+                <li><a href="{{ url_for('p5_challenges') }}" class="nav-link">P5.js Challenges</a></li>
+                <li><a href="{{ url_for('about') }}" class="nav-link">About</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2024 JavaScript Learning Website. All rights reserved.</p>
+    </footer>
+</body>
+</html>
+
+

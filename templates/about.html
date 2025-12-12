@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}About - JavaScript Learning Website{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>About</h1>
+        <p>Learn more about this JavaScript learning platform</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="content-section">
+        <h2>About This Website</h2>
+        <p>Welcome to the JavaScript Learning Website! This platform is designed to help beginners learn the fundamentals of JavaScript programming in a structured and interactive way.</p>
+    </div>
+
+    <div class="content-section">
+        <h2>Our Mission</h2>
+        <p>Our mission is to provide high-quality, accessible JavaScript education for learners of all levels. We believe that programming should be approachable and fun, and we've designed our curriculum to make learning JavaScript as engaging as possible.</p>
+    </div>
+
+    <div class="content-section">
+        <h2>What You'll Learn</h2>
+        <ul>
+            <li><strong>Basics:</strong> Introduction to JavaScript, its history, and fundamental concepts</li>
+            <li><strong>Logic:</strong> Conditional statements and logical operators</li>
+            <li><strong>Loops:</strong> Different types of loops and iteration techniques</li>
+            <li><strong>Functions:</strong> Creating and using functions for reusable code</li>
+            <li><strong>Events:</strong> Handling user interactions and browser events</li>
+            <li><strong>Data:</strong> Working with arrays, objects, and data structures</li>
+        </ul>
+    </div>
+
+    <div class="content-section">
+        <h2>Features</h2>
+        <ul>
+            <li>Comprehensive learning materials covering JavaScript fundamentals</li>
+            <li>Clear explanations with code examples</li>
+            <li>Practice exercises to reinforce learning</li>
+            <li>Challenging projects to test your skills</li>
+            <li>Easy-to-navigate interface</li>
+        </ul>
+    </div>
+
+    <div class="content-section">
+        <h2>Get Started</h2>
+        <p>Ready to begin your JavaScript journey? Start with the <a href="{{ url_for('learning_basics') }}">Basics</a> section and work your way through each topic. Don't forget to practice what you learn!</p>
+        <div class="cta-buttons">
+            <a href="{{ url_for('learning') }}" class="btn btn-primary">Start Learning</a>
+            <a href="{{ url_for('practice') }}" class="btn btn-secondary">Try Practice</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}Data - JavaScript Learning{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>JavaScript Data Structures</h1>
+        <p>Working with arrays, objects, and data</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="content-section">
+        <h2>Arrays</h2>
+        <p>Arrays are ordered collections of values. They can hold any type of data.</p>
+        
+        <h3>Creating Arrays</h3>
+        <pre><code>// Array literal
+let fruits = ["apple", "banana", "orange"];
+
+// Using Array constructor
+let numbers = new Array(1, 2, 3, 4, 5);
+
+// Empty array
+let empty = [];</code></pre>
+
+        <h3>Accessing Array Elements</h3>
+        <pre><code>let fruits = ["apple", "banana", "orange"];
+console.log(fruits[0]);  // "apple"
+console.log(fruits[1]);  // "banana"
+console.log(fruits.length); // 3</code></pre>
+
+        <h3>Array Methods</h3>
+        <pre><code>let fruits = ["apple", "banana"];
+
+// Add to end
+fruits.push("orange");        // ["apple", "banana", "orange"]
+
+// Remove from end
+fruits.pop();                 // ["apple", "banana"]
+
+// Add to beginning
+fruits.unshift("grape");      // ["grape", "apple", "banana"]
+
+// Remove from beginning
+fruits.shift();               // ["apple", "banana"]
+
+// Find index
+let index = fruits.indexOf("banana"); // 1
+
+// Slice (creates new array)
+let sliced = fruits.slice(0, 2);
+
+// Map (transform each element)
+let lengths = fruits.map(fruit => fruit.length);
+
+// Filter
+let longFruits = fruits.filter(fruit => fruit.length > 5);</code></pre>
+    </div>
+
+    <div class="content-section">
+        <h2>Objects</h2>
+        <p>Objects are collections of key-value pairs. They're used to represent real-world entities.</p>
+        
+        <h3>Creating Objects</h3>
+        <pre><code>// Object literal
+let person = {
+    name: "John",
+    age: 30,
+    city: "New York"
+};
+
+// Accessing properties
+console.log(person.name);     // "John"
+console.log(person["age"]);   // 30
+
+// Adding properties
+person.email = "john@example.com";
+person["phone"] = "123-456-7890";
+
+// Nested objects
+let student = {
+    name: "Alice",
+    grades: {
+        math: 95,
+        science: 88,
+        english: 92
+    }
+};</code></pre>
+
+        <h3>Object Methods</h3>
+        <pre><code>let person = {
+    name: "John",
+    age: 30,
+    greet: function() {
+        return "Hello, I'm " + this.name;
+    }
+};
+
+console.log(person.greet()); // "Hello, I'm John"</code></pre>
+    </div>
+
+    <div class="content-section">
+        <h2>Working with Data</h2>
+        
+        <h3>Array of Objects</h3>
+        <pre><code>let students = [
+    { name: "Alice", grade: 95 },
+    { name: "Bob", grade: 87 },
+    { name: "Charlie", grade: 92 }
+];
+
+// Find student
+let alice = students.find(student => student.name === "Alice");
+
+// Sort by grade
+students.sort((a, b) => b.grade - a.grade);
+
+// Calculate average
+let average = students.reduce((sum, student) => sum + student.grade, 0) / students.length;</code></pre>
+
+        <h3>JSON (JavaScript Object Notation)</h3>
+        <pre><code>// Convert object to JSON string
+let person = { name: "John", age: 30 };
+let jsonString = JSON.stringify(person);
+// '{"name":"John","age":30}'
+
+// Parse JSON string to object
+let parsed = JSON.parse(jsonString);
+// { name: "John", age: 30 }</code></pre>
+    </div>
+
+    <div class="content-section">
+        <h2>Destructuring</h2>
+        <p>Extract values from arrays or objects into variables.</p>
+        <pre><code>// Array destructuring
+let fruits = ["apple", "banana", "orange"];
+let [first, second] = fruits;
+console.log(first);  // "apple"
+console.log(second); // "banana"
+
+// Object destructuring
+let person = { name: "John", age: 30, city: "NYC" };
+let { name, age } = person;
+console.log(name); // "John"
+console.log(age);  // 30</code></pre>
+    </div>
+
+    <div class="navigation-buttons">
+        <a href="{{ url_for('learning_events') }}" class="btn btn-secondary">← Previous: Events</a>
+        <a href="{{ url_for('learning') }}" class="btn btn-secondary">Back to Learning</a>
+        <a href="{{ url_for('practice') }}" class="btn btn-primary">Next: Practice →</a>
+    </div>
+</div>
+{% endblock %}
+
+

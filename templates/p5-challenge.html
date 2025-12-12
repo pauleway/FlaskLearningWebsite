@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+
+{% block title %}P5.js Challenges - JavaScript Learning Website{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>P5.js Challenges</h1>
+        <p>Create interactive graphics and animations with P5.js</p>
+    </div>
+</div>
+
+<div class="challenge-container">
+    <!-- Challenges Sidebar -->
+    <div class="challenge-sidebar">
+        <h2>Challenges</h2>
+        <ul class="challenge-list" id="challenge-list">
+            <li class="loading">Loading challenges...</li>
+        </ul>
+    </div>
+
+    <!-- Code Editor Area -->
+    <div class="challenge-content">
+        <div id="challenge-info" class="challenge-info">
+            <div class="welcome-message">
+                <h2>Select a challenge to begin</h2>
+                <p>Choose a challenge from the left sidebar to start coding!</p>
+            </div>
+        </div>
+        
+        <div id="code-editor-container" class="code-editor-container" style="display: none;">
+            <div class="editor-header">
+                <div class="challenge-title-section">
+                    <h2 id="challenge-title"></h2>
+                    <span id="challenge-difficulty" class="difficulty-badge"></span>
+                </div>
+                <div class="editor-buttons">
+                    <button id="run-btn" class="btn btn-primary">Run Code</button>
+                    <button id="reset-btn" class="btn btn-secondary">Reset</button>
+                </div>
+            </div>
+            
+            <div class="challenge-description" id="challenge-description"></div>
+            
+            <div class="editor-layout">
+                <div class="code-panel">
+                    <div class="code-header">Code Editor</div>
+                    <textarea id="code-editor" class="code-editor" spellcheck="false"></textarea>
+                </div>
+                
+                <div class="output-panel">
+                    <div class="output-header">Output</div>
+                    <div id="output-container" class="output-container">
+                        <iframe id="output-frame" class="output-frame"></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentChallenge = null;
+let challenges = [];
+
+document.addEventListener('DOMContentLoaded', function() {
+    const challengeList = document.getElementById('challenge-list');
+    const codeEditorContainer = document.getElementById('code-editor-container');
+    const challengeInfo = document.getElementById('challenge-info');
+    const codeEditor = document.getElementById('code-editor');
+    const runBtn = document.getElementById('run-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    const outputFrame = document.getElementById('output-frame');
+    
+    // Load challenges
+    loadChallenges();
+    
+    // Run button
+    runBtn.addEventListener('click', runCode);
+    
+    // Reset button
+    resetBtn.addEventListener('click', resetCode);
+    
+    // Load challenges from API
+    function loadChallenges() {
+        fetch('/api/p5-challenges')
+            .then(response => response.json())
+            .then(data => {
+                challenges = data.challenges;
+                displayChallenges();
+            })
+            .catch(error => {
+                challengeList.innerHTML = '<li class="error">Error loading challenges</li>';
+                console.error('Error:', error);
+            });
+    }
+    
+    // Display challenges
+    function displayChallenges() {
+        if (challenges.length === 0) {
+            challengeList.innerHTML = '<li class="no-challenges">No challenges found</li>';
+            return;
+        }
+        
+        challengeList.innerHTML = challenges.map(challenge => `
+            <li>
+                <a href="#" class="challenge-link" data-id="${challenge.id}">
+                    <div class="challenge-link-title">${challenge.title}</div>
+                    <div class="challenge-link-meta">
+                        <span class="difficulty ${challenge.difficulty}">${challenge.difficulty}</span>
+                        <span class="category">P5.js</span>
+                    </div>
+                </a>
+            </li>
+        `).join('');
+        
+        // Add click listeners
+        document.querySelectorAll('.challenge-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const challengeId = parseInt(this.getAttribute('data-id'));
+                loadChallenge(challengeId);
+            });
+        });
+    }
+    
+    // Load a specific challenge
+    function loadChallenge(challengeId) {
+        fetch(`/api/challenges/${challengeId}`)
+            .then(response => response.json())
+            .then(challenge => {
+                currentChallenge = challenge;
+                
+                // Update UI
+                document.getElementById('challenge-title').textContent = challenge.title;
+                document.getElementById('challenge-difficulty').textContent = challenge.difficulty;
+                document.getElementById('challenge-difficulty').className = 'difficulty-badge ' + challenge.difficulty;
+                document.getElementById('challenge-description').textContent = challenge.description;
+                codeEditor.value = challenge.starterCode;
+                
+                // Resize textarea to fit content
+                codeEditor.style.height = 'auto';
+                codeEditor.style.height = codeEditor.scrollHeight + 'px';
+                
+                // Show editor, hide welcome
+                challengeInfo.style.display = 'none';
+                codeEditorContainer.style.display = 'block';
+                
+                // Highlight active challenge in sidebar
+                document.querySelectorAll('.challenge-link').forEach(link => {
+                    link.classList.remove('active');
+                    if (parseInt(link.getAttribute('data-id')) === challengeId) {
+                        link.classList.add('active');
+                    }
+                });
+                
+                // Run initial code after a short delay to ensure iframe is ready
+                setTimeout(runCode, 100);
+            })
+            .catch(error => {
+                console.error('Error loading challenge:', error);
+            });
+    }
+    
+    // Run the code
+    function runCode() {
+        if (!currentChallenge) return;
+        
+        const code = codeEditor.value;
+        
+        // Get iframe document
+        const iframeDoc = outputFrame.contentDocument || outputFrame.contentWindow.document;
+        
+        // Clear existing content
+        iframeDoc.open();
+        iframeDoc.write('<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body></body></html>');
+        iframeDoc.close();
+        
+        // Wait a moment for document to be ready
+        setTimeout(function() {
+            const doc = outputFrame.contentDocument || outputFrame.contentWindow.document;
+            const head = doc.head;
+            const body = doc.body;
+            
+            // Add styles
+            const style = doc.createElement('style');
+            style.textContent = 'body{margin:0;padding:0;overflow:auto;font-family:Arial,sans-serif;}#output{padding:20px;min-height:100vh;}';
+            head.appendChild(style);
+            
+            // Create output container (P5 will create canvas inside it)
+            const outputDiv = doc.createElement('div');
+            outputDiv.id = 'output';
+            body.appendChild(outputDiv);
+            
+            // Store user code in a hidden div (safe from any escaping issues)
+            const codeDiv = doc.createElement('div');
+            codeDiv.id = 'user-code-container';
+            codeDiv.style.display = 'none';
+            codeDiv.textContent = code;
+            body.appendChild(codeDiv);
+            
+            // Load P5.js first
+            const p5Script = doc.createElement('script');
+            p5Script.src = 'https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js';
+            p5Script.onload = function() {
+                // Wait a bit for P5 to fully initialize, then run user code
+                setTimeout(function() {
+                    const wrapperScript = doc.createElement('script');
+                    wrapperScript.textContent = buildWrapperScript();
+                    body.appendChild(wrapperScript);
+                }, 100);
+            };
+            p5Script.onerror = function() {
+                const wrapperScript = doc.createElement('script');
+                wrapperScript.textContent = buildWrapperScript();
+                body.appendChild(wrapperScript);
+            };
+            head.appendChild(p5Script);
+        }, 10);
+    }
+    
+    // Helper function to build the wrapper script
+    function buildWrapperScript() {
+        return `
+            (function() {
+                var logs = [];
+                var originalLog = console.log;
+                var originalError = console.error;
+                
+                console.log = function() {
+                    var args = Array.prototype.slice.call(arguments);
+                    logs.push(args.join(' '));
+                    originalLog.apply(console, arguments);
+                };
+                
+                console.error = function() {
+                    var args = Array.prototype.slice.call(arguments);
+                    logs.push('ERROR: ' + args.join(' '));
+                    originalError.apply(console, arguments);
+                };
+                
+                function runUserCode() {
+                    try {
+                        // Get code from the hidden div
+                        var codeDiv = document.getElementById('user-code-container');
+                        var userCode = codeDiv ? codeDiv.textContent : '';
+                        eval(userCode);
+                    } catch (error) {
+                        logs.push('ERROR: ' + error.message);
+                        console.error(error);
+                    }
+                    
+                    setTimeout(function() {
+                        if (logs.length > 0) {
+                            var logDiv = document.createElement('div');
+                            logDiv.style.cssText = 'position:absolute;top:10px;left:10px;background:rgba(0,0,0,0.8);color:white;padding:10px;border-radius:4px;font-size:12px;max-width:300px;z-index:1000;max-height:200px;overflow-y:auto;';
+                            var logText = '<strong>Console:</strong><br>';
+                            for (var i = 0; i < logs.length; i++) {
+                                logText += logs[i].replace(/</g, '&lt;').replace(/>/g, '&gt;') + '<br>';
+                            }
+                            logDiv.innerHTML = logText;
+                            document.body.appendChild(logDiv);
+                        }
+                    }, 100);
+                }
+                
+                // Wait for P5.js to be available
+                function waitForP5() {
+                    if (typeof p5 !== 'undefined' && typeof createCanvas !== 'undefined') {
+                        runUserCode();
+                    } else {
+                        setTimeout(waitForP5, 50);
+                    }
+                }
+                waitForP5();
+            })();
+        `;
+    }
+    
+    // Reset code to starter
+    function resetCode() {
+        if (currentChallenge) {
+            codeEditor.value = currentChallenge.starterCode;
+            // Resize textarea
+            codeEditor.style.height = 'auto';
+            codeEditor.style.height = codeEditor.scrollHeight + 'px';
+            runCode();
+        }
+    }
+    
+    // Auto-resize textarea
+    codeEditor.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = (this.scrollHeight) + 'px';
+    });
+    
+    // Initial resize
+    if (codeEditor.value) {
+        codeEditor.style.height = 'auto';
+        codeEditor.style.height = codeEditor.scrollHeight + 'px';
+    }
+});
+</script>
+{% endblock %}

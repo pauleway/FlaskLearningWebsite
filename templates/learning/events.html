@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Events - JavaScript Learning{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>JavaScript Events</h1>
+        <p>Handling user interactions and browser events</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="content-section">
+        <h2>What are Events?</h2>
+        <p>Events are actions or occurrences that happen in the browser, such as clicks, key presses, page loads, etc. JavaScript can listen for these events and execute code in response.</p>
+    </div>
+
+    <div class="content-section">
+        <h2>Event Listeners</h2>
+        <p>The addEventListener() method attaches an event handler to an element.</p>
+        <pre><code>// Get an element
+let button = document.getElementById("myButton");
+
+// Add event listener
+button.addEventListener("click", function() {
+    alert("Button was clicked!");
+});</code></pre>
+    </div>
+
+    <div class="content-section">
+        <h2>Common Events</h2>
+        
+        <h3>Mouse Events</h3>
+        <pre><code>// Click
+element.addEventListener("click", handleClick);
+
+// Double click
+element.addEventListener("dblclick", handleDoubleClick);
+
+// Mouse over
+element.addEventListener("mouseover", handleMouseOver);
+
+// Mouse out
+element.addEventListener("mouseout", handleMouseOut);
+
+// Mouse move
+element.addEventListener("mousemove", handleMouseMove);</code></pre>
+
+        <h3>Keyboard Events</h3>
+        <pre><code>// Key press
+document.addEventListener("keydown", function(event) {
+    console.log("Key pressed: " + event.key);
+});
+
+// Key release
+document.addEventListener("keyup", function(event) {
+    console.log("Key released: " + event.key);
+});</code></pre>
+
+        <h3>Form Events</h3>
+        <pre><code>// Form submit
+form.addEventListener("submit", function(event) {
+    event.preventDefault(); // Prevent default form submission
+    // Handle form data
+});
+
+// Input change
+input.addEventListener("change", function() {
+    console.log("Input value changed");
+});
+
+// Input focus
+input.addEventListener("focus", function() {
+    console.log("Input is focused");
+});</code></pre>
+
+        <h3>Window Events</h3>
+        <pre><code>// Page load
+window.addEventListener("load", function() {
+    console.log("Page loaded");
+});
+
+// Window resize
+window.addEventListener("resize", function() {
+    console.log("Window resized");
+});
+
+// Scroll
+window.addEventListener("scroll", function() {
+    console.log("Page scrolled");
+});</code></pre>
+    </div>
+
+    <div class="content-section">
+        <h2>Event Object</h2>
+        <p>The event object contains information about the event that occurred.</p>
+        <pre><code>element.addEventListener("click", function(event) {
+    console.log(event.type);      // "click"
+    console.log(event.target);    // The element that was clicked
+    console.log(event.clientX);   // X coordinate of mouse
+    console.log(event.clientY);   // Y coordinate of mouse
+});</code></pre>
+    </div>
+
+    <div class="content-section">
+        <h2>Inline Event Handlers (Not Recommended)</h2>
+        <p>While possible, inline event handlers are generally not recommended. Use addEventListener instead.</p>
+        <pre><code>&lt;!-- Not recommended --&gt;
+&lt;button onclick="alert('Clicked!')"&gt;Click me&lt;/button&gt;
+
+&lt;!-- Better approach --&gt;
+&lt;button id="myBtn"&gt;Click me&lt;/button&gt;
+&lt;script&gt;
+    document.getElementById("myBtn").addEventListener("click", function() {
+        alert("Clicked!");
+    });
+&lt;/script&gt;</code></pre>
+    </div>
+
+    <div class="content-section">
+        <h2>Event Propagation</h2>
+        <p>Events bubble up from the target element to parent elements. You can stop this with stopPropagation().</p>
+        <pre><code>element.addEventListener("click", function(event) {
+    event.stopPropagation(); // Prevent event from bubbling up
+    // Handle the event
+});</code></pre>
+    </div>
+
+    <div class="navigation-buttons">
+        <a href="{{ url_for('learning_functions') }}" class="btn btn-secondary">← Previous: Functions</a>
+        <a href="{{ url_for('learning') }}" class="btn btn-secondary">Back to Learning</a>
+        <a href="{{ url_for('learning_data') }}" class="btn btn-primary">Next: Data →</a>
+    </div>
+</div>
+{% endblock %}
+
+

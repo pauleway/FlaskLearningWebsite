@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Functions - JavaScript Learning{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>JavaScript Functions</h1>
+        <p>Creating reusable code blocks</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="content-section">
+        <h2>Function Declaration</h2>
+        <p>Functions are blocks of code designed to perform a specific task. They can be called multiple times.</p>
+        <pre><code>function greet() {
+    console.log("Hello, World!");
+}
+
+greet(); // Call the function</code></pre>
+    </div>
+
+    <div class="content-section">
+        <h2>Functions with Parameters</h2>
+        <p>Functions can accept parameters (inputs) to make them more flexible.</p>
+        <pre><code>function greet(name) {
+    console.log("Hello, " + name + "!");
+}
+
+greet("Alice");  // Output: Hello, Alice!
+greet("Bob");    // Output: Hello, Bob!</code></pre>
+
+        <h3>Multiple Parameters</h3>
+        <pre><code>function add(a, b) {
+    return a + b;
+}
+
+let sum = add(5, 3);
+console.log(sum); // Output: 8</code></pre>
+    </div>
+
+    <div class="content-section">
+        <h2>Return Values</h2>
+        <p>Functions can return values using the return statement.</p>
+        <pre><code>function multiply(x, y) {
+    return x * y;
+}
+
+let result = multiply(4, 5);
+console.log(result); // Output: 20</code></pre>
+    </div>
+
+    <div class="content-section">
+        <h2>Function Expressions</h2>
+        <p>Functions can be assigned to variables.</p>
+        <pre><code>const square = function(num) {
+    return num * num;
+};
+
+console.log(square(5)); // Output: 25</code></pre>
+    </div>
+
+    <div class="content-section">
+        <h2>Arrow Functions</h2>
+        <p>Arrow functions provide a shorter syntax for writing functions.</p>
+        <pre><code>// Traditional function
+const add = function(a, b) {
+    return a + b;
+};
+
+// Arrow function
+const addArrow = (a, b) => {
+    return a + b;
+};
+
+// Arrow function with implicit return
+const addSimple = (a, b) => a + b;
+
+// Single parameter (no parentheses needed)
+const double = x => x * 2;</code></pre>
+    </div>
+
+    <div class="content-section">
+        <h2>Default Parameters</h2>
+        <p>You can provide default values for function parameters.</p>
+        <pre><code>function greet(name = "Guest") {
+    console.log("Hello, " + name + "!");
+}
+
+greet();        // Output: Hello, Guest!
+greet("Alice"); // Output: Hello, Alice!</code></pre>
+    </div>
+
+    <div class="content-section">
+        <h2>Scope</h2>
+        <p>Variables declared inside a function are local to that function.</p>
+        <pre><code>function myFunction() {
+    let localVar = "I'm local";
+    console.log(localVar);
+}
+
+myFunction();        // Output: I'm local
+// console.log(localVar); // Error: localVar is not defined</code></pre>
+    </div>
+
+    <div class="navigation-buttons">
+        <a href="{{ url_for('learning_loops') }}" class="btn btn-secondary">← Previous: Loops</a>
+        <a href="{{ url_for('learning') }}" class="btn btn-secondary">Back to Learning</a>
+        <a href="{{ url_for('learning_events') }}" class="btn btn-primary">Next: Events →</a>
+    </div>
+</div>
+{% endblock %}
+
+
